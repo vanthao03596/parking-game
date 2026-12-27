@@ -19,7 +19,7 @@ Add `?player=7` to the address to keep a tester's progress apart from everybody 
 | `npm test` | rules, solver, all 50 levels, session, saving and log |
 | `npm run test:e2e` | plays the built file in Chromium with real touch and mouse input, network off. Needs Playwright: `npm install --no-save playwright && npx playwright install chromium`. Add words to run only matching tests: `npm run test:e2e -- gridlock` |
 | `npm run levels:verify` | table of every level: par, solver result, win rate, nearest look-alike |
-| `npm run levels:generate` | rebuild the 45 generated levels (about 5 minutes on 4 cores; same seed, same levels) |
+| `npm run levels:generate` | rebuild the 45 generated levels (about 20 minutes on 4 cores; same seed, same levels) |
 
 **Vercel:** import the repository. `vercel.json` already sets the build command and the output folder. Any other static host
 works too: upload `dist/index.html`.
