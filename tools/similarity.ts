@@ -4,7 +4,7 @@ import type { LevelDef } from '../src/core/types.ts';
 type Board = number[][];
 
 const board = (level: LevelDef): Board =>
-  level.map.map((line) => line.split(' ').map((t) => (t === '.' ? 0 : t === '#' ? 5 : 1 + '^>v<'.indexOf(t[1]!))));
+  level.map.map((line) => line.trim().split(/\s+/).map((t) => (t === '.' ? 0 : t === '#' ? 5 : 1 + '^>v<'.indexOf(t[1]!))));
 
 /** Quarter turn clockwise: up becomes right, and so on. */
 const turn = (b: Board): Board =>
@@ -38,5 +38,5 @@ export function difference(a: LevelDef, b: LevelDef): number {
     const dc = B[0]!.length - A[0]!.length;
     for (let r = Math.min(0, dr); r <= Math.max(0, dr); r++) for (let c = Math.min(0, dc); c <= Math.max(0, dc); c++) best = Math.min(best, overlap(A, B, r, c));
   }
-  return best / Math.max(B.length * B[0]!.length, a.map.length * a.map[0]!.split(' ').length);
+  return best / Math.max(B.length * B[0]!.length, a.map.length * a.map[0]!.trim().split(/\s+/).length);
 }

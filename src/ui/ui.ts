@@ -176,7 +176,7 @@ export class Ui {
   lose(info: { reason: LoseReason; toppled: boolean; slots: number; pickable: number; canUndo: boolean; place: 'low' | 'high' }, act: { retry(): void; undo(): void }): void {
     const why = info.reason === 'slots'
       ? `${info.slots} ô chờ đã đầy mà không xe nào hợp màu ${info.pickable} khách đầu hàng.`
-      : info.toppled ? 'Xe chặn nhau kẹt cứng mà lượt húc thì đã hết.' : 'Xe chặn nhau kẹt cứng, hết đường ra mà cũng hết chỗ để húc.';
+      : info.toppled ? 'Không xe nào ra được nữa, mà lượt húc cũng hết sạch.' : 'Không xe nào ra được nữa, mà cũng chẳng có chỗ để húc.';
     const v = this.panel(`
       <section class="card">
         <h2>${info.reason === 'slots' ? 'Hết chỗ chờ!' : 'Kẹt cứng!'}</h2>

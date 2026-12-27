@@ -16,7 +16,7 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.m
 
 export function layoutBands(w: number, h: number, safeTop: number, safeBottom: number, hasGuide: boolean): Bands {
   const top = safeTop + clamp(h * 0.066, 44, 58);
-  const bottom = safeBottom + clamp(h * 0.082, 54, 72);
+  const bottom = safeBottom + clamp(h * 0.082, 58, 72);
   const queue = clamp(h * 0.12, 74, 118);
   const slots = clamp(h * 0.088, 54, 84);
   const guide = hasGuide ? clamp(h * 0.075, 50, 66) : 0;
@@ -29,9 +29,9 @@ export function layoutBands(w: number, h: number, safeTop: number, safeBottom: n
 }
 
 /** Degrees above the horizon. Steep enough that no bike hides another, shallow enough to show some volume. */
-const ELEVATION = THREE.MathUtils.degToRad(67);
-/** A long lens: the back row comes out within a few percent of the size of the front row. */
-const FOV = 18;
+const ELEVATION = THREE.MathUtils.degToRad(68.5);
+/** A long lens: the back row comes out within a few percent of the front row, so it is as easy to hit. */
+const FOV = 14;
 
 export const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -82,7 +82,7 @@ export class Stage {
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(w, h, false);
     const rowScale = Math.sin(ELEVATION);
-    this.cellPx = Math.min((w - 14) / cols, (lot.h - 8) / ((rows + 0.5) * rowScale));
+    this.cellPx = Math.min((w - 10) / cols, (lot.h - 8) / ((rows + 0.5) * rowScale));
     const distance = h / (2 * this.cellPx * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
     this.home.set(0, Math.sin(ELEVATION) * distance, Math.cos(ELEVATION) * distance);
     this.camera.aspect = w / h;

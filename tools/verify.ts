@@ -14,7 +14,7 @@ const handmade = read('handmade.json');
 const problems: string[] = [];
 const check = (ok: boolean, message: string): void => { if (!ok) problems.push(message); };
 
-check(pack.levels.length === 50, `expected 50 levels, found ${pack.levels.length}`);
+check(pack.levels.length >= 50, `expected at least 50 levels, found ${pack.levels.length}`);
 check(JSON.stringify(pack.config) === JSON.stringify(handmade.config), 'config differs from LEVEL DATA');
 for (const h of handmade.levels) {
   check(JSON.stringify(pack.levels.find((l) => l.id === h.id)) === JSON.stringify(h), `level ${h.id} is not an exact copy of LEVEL DATA`);
@@ -54,7 +54,7 @@ for (const [i, def] of pack.levels.entries()) {
   }
   console.log(
     `${String(def.id).padStart(5)}  ${level.rows}×${level.cols}  ${String(level.bikeColor.length).padStart(5)} ${String(colors).padStart(7)}  ${String(def.par).padStart(3)}  ${String(best.minTopples).padStart(6)}` +
-    `  ${String(widest).padStart(14)}  ${rate.toFixed(1).padStart(5)}  ${(plan ? `${plan.target}` : 'handmade').padStart(8)}  ${nearest.id} (${(nearest.share * 100).toFixed(0)}% different)`,
+    `  ${String(widest).padStart(14)}  ${rate.toFixed(1).padStart(5)}  ${(plan ? `${plan.target}` : handmade.levels.some((h) => h.id === def.id) ? 'handmade' : 'added').padStart(8)}  ${nearest.id} (${(nearest.share * 100).toFixed(0)}% different)`,
   );
 }
 if (problems.length > 0) { console.error(`\n${problems.length} problem(s):\n- ${problems.join('\n- ')}`); process.exit(1); }

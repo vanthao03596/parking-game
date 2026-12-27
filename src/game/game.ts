@@ -18,7 +18,7 @@ const HOLD_MS = 270;
 /** How far a finger may slide and still count as a tap. */
 const SLOP = 26;
 
-interface Press { bike: number; x: number; y: number; timer: number; previewing: boolean }
+interface Press { bike: number; x: number; y: number; since: number; timer: number; previewing: boolean }
 
 export interface GameParts { app: HTMLElement; stage: Stage; world: World; ui: Ui; sound: Sound; haptics: Haptics; save: SaveFile; log: PlayLog; pack: LevelPack; serial: string }
 
@@ -119,7 +119,7 @@ export class Game {
     try { this.p.stage.renderer.domElement.setPointerCapture(e.pointerId); } catch { /* synthetic events have no capture */ }
     this.p.world.press(bike);
     this.p.haptics.buzz(8);
-    const press: Press = { bike, x: e.clientX, y: e.clientY, previewing: false, timer: 0 };
+    const press: Press = { bike, x: e.clientX, y: e.clientY, since: e.timeStamp, previewing: false, timer: 0 };
     press.timer = window.setTimeout(() => this.preview(press), HOLD_MS);
     this.presses.set(e.pointerId, press);
   }
@@ -135,7 +135,8 @@ export class Game {
     this.cancel(e.pointerId);
     // Phones only allow sound to start when the finger lifts.
     this.p.sound.unlock();
-    if (!press.previewing) this.tap(press.bike);
+    // The clock of the finger decides, not ours: after a stutter the hold timer may beat a quick tap to it.
+    if (!press.previewing || e.timeStamp - press.since < HOLD_MS) this.tap(press.bike);
   }
 
   private cancel(pointer: number): void {

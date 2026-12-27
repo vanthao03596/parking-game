@@ -101,6 +101,8 @@ export class World {
   private lastGag = -1;
   private gagUntil = 0;
   private pointAt: { x: number; z: number } | null = null;
+  /** Callbacks that still have to run even if the animations before them are cut short. */
+  private readonly waiting = new Set<() => void>();
   private clock = 0;
 
   constructor(stage: Stage, hooks: WorldHooks) {
@@ -166,6 +168,7 @@ export class World {
   sync(state: State): void {
     const { level } = this;
     this.time.clear();
+    for (const run of this.waiting) this.time.at(this.time.now, run);
     this.hidePreview();
     this.clearAlarm();
     this.under.clear();
@@ -293,7 +296,7 @@ export class World {
     const half = Math.max(22, this.stage.cellPx * 0.5);
     state.grid.forEach((bike, cell) => {
       if (bike < 0) return;
-      const c = this.stage.toScreen(this.x(cell), 0.18, this.z(cell));
+      const c = this.cellOnScreen(cell);
       const dx = Math.abs(px - c.x), dy = Math.abs(py - c.y);
       if (dx > half || dy > half) return;
       const d = dx * dx + dy * dy;
@@ -302,8 +305,8 @@ export class World {
     return best;
   }
 
-  /** Screen position of a cell, for the pointing hand. */
-  cellOnScreen(cell: number): { x: number; y: number } { return this.stage.toScreen(this.x(cell), 0.25, this.z(cell)); }
+  /** Screen position of the middle of a bike in a cell: the centre of its touch area and where the hand points. */
+  cellOnScreen(cell: number): { x: number; y: number } { return this.stage.toScreen(this.x(cell), 0.2, this.z(cell)); }
   slotsOnScreen(): { x: number; y: number } { return this.stage.toScreen(this.slotX[0]!, 0, this.slotZ); }
   queueOnScreen(): { x: number; y: number } {
     const { bands } = this.stage;
@@ -658,7 +661,7 @@ export class World {
       this.rideOff(a.body, body, route, go, ride, () => {
         this.slotsTaken--;
         this.hooks.sound(convoy ? 'convoy' : 'ride');
-        if (convoy) { this.hooks.convoy(color); this.followers(a.body, fan, route, ride); }
+        if (convoy) { this.hooks.convoy(color); this.followers(a.body, fan, ride); }
       }, () => {
         this.removeActor(a);
         this.riders.remove(body);
@@ -697,7 +700,7 @@ export class World {
     rider.pose[POSE.armLz] = -0.35; rider.pose[POSE.armRz] = 0.35;
   }
 
-  private followers(bike: Puppet, fan: Fan, route: Route, ride: number): void {
+  private followers(bike: Puppet, fan: Fan, ride: number): void {
     for (let i = 1; i <= 2; i++) {
       const b = this.bikes.add();
       b.tintA.copy(bike.tintA); b.mark = bike.mark; b.size(BIKE).shown = false;
@@ -709,7 +712,6 @@ export class World {
       const lane = new Route([[-edge, this.laneZ], [edge, this.laneZ]]);
       this.rideOff(b, r, lane, this.time.now + 0.12 + i * 0.17, ride + 0.35, () => { b.shown = r.shown = true; }, () => { this.bikes.remove(b); this.riders.remove(r); });
     }
-    void route;
   }
 
   /* ---------- Particles ---------- */
@@ -973,6 +975,10 @@ export class World {
     f.shadow.alpha = body.shown ? 0.5 * clamp01(1 - body.y * 2) : 0;
   }
 
-  /** Run once everything scheduled so far has played out. */
-  whenSettled(run: () => void): void { this.time.at(this.time.end + 0.02, run); }
+  /** Run once everything scheduled so far has played out, or been skipped by a new layout. */
+  whenSettled(run: () => void): void {
+    const once = (): void => { this.waiting.delete(once); run(); };
+    this.waiting.add(once);
+    this.time.at(this.time.end + 0.02, once);
+  }
 }
