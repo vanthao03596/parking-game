@@ -1,0 +1,31 @@
+{
+  "name": "do-ca-dan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Đổ Cả Dàn — a one-tap parking-lot topple puzzle. Vite + TypeScript + Three.js, shipped as one offline HTML file.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "levels:generate": "node tools/generate.ts",
+    "levels:verify": "node tools/verify.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@fontsource-variable/baloo-2": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

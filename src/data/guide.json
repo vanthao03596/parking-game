@@ -1,0 +1,7 @@
+{
+  "tap": { "text": "Chạm vào xe này cho nó nổ máy chạy ra!", "point": "cell", "gesture": "tap", "until": "exit" },
+  "match": { "text": "Nón màu nào lên xe màu nấy! Chỉ đón được hai khách đầu hàng.", "point": "queue", "gesture": "tap", "until": "exit" },
+  "slots": { "text": "Chưa ai hợp màu thì xe đợi ở 3 ô này. Đầy cả 3 là thua!", "point": "slots", "gesture": "tap", "until": "exit" },
+  "hold": { "text": "Kẹt cứng rồi! Nhấn giữ xe này để ngó trước cú húc.", "point": "cell", "gesture": "hold", "until": "preview" },
+  "topple": { "text": "Thả ra rồi chạm một cái: đổ cả dàn!", "point": "cell", "gesture": "tap", "until": "topple" }
+}
